@@ -1,0 +1,188 @@
+openapi: 3.0.3
+info:
+  description: Small API-first bookstore demonstration
+  title: Bookstore API
+  version: 1.0.0
+servers:
+- url: http://localhost:3000
+tags:
+- name: Books
+paths:
+  /books:
+    get:
+      operationId: listBooks
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Book"
+                type: array
+          description: List of books
+      summary: Return all books
+      tags:
+      - Books
+      x-eov-operation-handler: controllers/BooksController
+    post:
+      operationId: createBook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBook"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+          description: Created book
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Invalid request
+      summary: Create a book
+      tags:
+      - Books
+      x-eov-operation-handler: controllers/BooksController
+  /books/{bookId}:
+    delete:
+      operationId: deleteBook
+      parameters:
+      - explode: false
+        in: path
+        name: bookId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Book deleted
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Resource not found
+      summary: Delete a book
+      tags:
+      - Books
+      x-eov-operation-handler: controllers/BooksController
+    get:
+      operationId: getBook
+      parameters:
+      - explode: false
+        in: path
+        name: bookId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+          description: Book
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Resource not found
+      summary: Return a book by ID
+      tags:
+      - Books
+      x-eov-operation-handler: controllers/BooksController
+components:
+  parameters:
+    BookId:
+      explode: false
+      in: path
+      name: bookId
+      required: true
+      schema:
+        format: uuid
+        type: string
+      style: simple
+  responses:
+    BadRequest:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+      description: Invalid request
+    NotFound:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+      description: Resource not found
+  schemas:
+    Book:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        title: Dune
+        author: Frank Herbert
+        price: 14.99
+      properties:
+        id:
+          format: uuid
+          type: string
+        title:
+          example: Dune
+          minLength: 1
+          type: string
+        author:
+          example: Frank Herbert
+          minLength: 1
+          type: string
+        price:
+          example: 14.99
+          format: double
+          minimum: 0
+          type: number
+      required:
+      - author
+      - id
+      - price
+      - title
+      type: object
+    CreateBook:
+      example:
+        title: title
+        author: author
+        price: 0.08008281904610115
+      properties:
+        title:
+          minLength: 1
+          type: string
+        author:
+          minLength: 1
+          type: string
+        price:
+          format: double
+          minimum: 0
+          type: number
+      required:
+      - author
+      - price
+      - title
+      type: object
+    Error:
+      example:
+        message: message
+      properties:
+        message:
+          type: string
+      required:
+      - message
+      type: object

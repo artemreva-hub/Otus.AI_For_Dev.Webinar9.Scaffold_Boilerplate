@@ -1,0 +1,18 @@
+{
+  "name": "openapi-generator-cli",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "openapi:validate": "openapi-generator-cli validate -i openapi/bookstore.yaml",
+    "generate:server": "openapi-generator-cli generate -i openapi/bookstore.yaml -g nodejs-express-server -o generated/server --additional-properties=usePromises=true",
+    "generate:client": "openapi-generator-cli generate -i openapi/bookstore.yaml -g typescript-fetch -o generated/client --additional-properties=npmName=@demo/bookstore-client,supportsES6=true,typescriptThreePlus=true",
+    "generate": "npm run openapi:validate && npm run generate:server && npm run generate:client",
+    "clean": "rm -rf generated"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.40.1"
+  }
+}
